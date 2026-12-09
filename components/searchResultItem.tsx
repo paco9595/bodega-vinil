@@ -44,7 +44,9 @@ export function SearchResultItem({ album, initialInCollection = false, initialIn
                 <button
                     onClick={(e) => {
                         e.stopPropagation();
-                        setInCollection(!inCollection);
+                        if (inCollection) return;
+                        setInCollection(true);
+                        setInWishlist(false);
                         addToCollectionFromSearch(album.id, true);
                     }}
                     className={`p-2 rounded-lg transition-colors ${inCollection
@@ -57,7 +59,8 @@ export function SearchResultItem({ album, initialInCollection = false, initialIn
                 <button
                     onClick={(e) => {
                         e.stopPropagation();
-                        setInWishlist(!inWishlist);
+                        if (inWishlist || inCollection) return;
+                        setInWishlist(true);
                         addToCollectionFromSearch(album.id, false);
                     }}
                     className={`p-2 rounded-lg transition-colors ${inWishlist

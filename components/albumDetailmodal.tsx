@@ -65,6 +65,8 @@ export default function AlbumDetailModal({ album, initialInCollection, initialIn
         }
     }, [isArtist, album?.id, album?.tracklist, album?.master_id, album?.discogs_id]);
 
+    // Los discos guardados en Supabase tienen `id` uuid; el id de Discogs está en `discogs_id`.
+    const discogsId = album.discogs_id ?? album.id;
     const imageUrl = Array.isArray(album.images) ? album.images[0].uri : (album.cover_image ?? album.thumb);
     return (
         <div className="h-[80vh] flex flex-col">
@@ -100,8 +102,10 @@ export default function AlbumDetailModal({ album, initialInCollection, initialIn
                     <div className="flex gap-3 my-8 px-8">
                         <button
                             onClick={() => {
-                                setInCollection(!inCollection);
-                                addToCollectionFromSearch(album.id, true);
+                                if (inCollection) return;
+                                setInCollection(true);
+                                setInWishlist(false);
+                                addToCollectionFromSearch(discogsId, true);
                             }}
                             className={`flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl font-medium transition-all shadow-lg ${inCollection
                                 ? 'bg-amber-600 text-white'
@@ -122,8 +126,9 @@ export default function AlbumDetailModal({ album, initialInCollection, initialIn
                         </button>
                         <button
                             onClick={() => {
-                                setInWishlist(!inWishlist);
-                                addToCollectionFromSearch(album.id, false);
+                                if (inWishlist || inCollection) return;
+                                setInWishlist(true);
+                                addToCollectionFromSearch(discogsId, false);
                             }}
                             className={`p-4 rounded-2xl transition-colors flex items-center justify-center ${inWishlist
                                 ? 'bg-red-500 text-white'
